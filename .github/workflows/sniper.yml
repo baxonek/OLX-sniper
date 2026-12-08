@@ -3,6 +3,9 @@ name: OLX Sniper
 on:
   schedule:
     - cron: "*/10 * * * *"   # GitHub uruchamia co ~10-20 min
+  push:
+    branches: [main]
+    paths-ignore: ["olx_ceny.db", "docs/**"]
   workflow_dispatch:
     inputs:
       tryb:
