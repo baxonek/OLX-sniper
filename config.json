@@ -1,0 +1,54 @@
+{
+  "ntfy_topic": "",
+  "discord_webhook": "",
+  "interval_min": 10,
+  "panel_port": 8080,
+  "searches": [
+    {
+      "name": "RTX 3060 12GB",
+      "query": "rtx 3060 12gb",
+      "must_contain": [
+        "3060"
+      ],
+      "exclude_words": [
+        "uszkodz",
+        "na części",
+        "na czesci",
+        "laptop",
+        "3060 ti",
+        "3060ti"
+      ],
+      "min_price": 500,
+      "max_price": 2000,
+      "alert_below_pct": 0.8
+    },
+    {
+      "name": "RAM DDR4 2x16GB",
+      "query": "ddr4 32gb 2x16",
+      "must_contain": [
+        "ddr4"
+      ],
+      "exclude_words": [
+        "uszkodz",
+        "laptop",
+        "so-dimm",
+        "sodimm"
+      ],
+      "min_price": 150,
+      "max_price": 1500,
+      "alert_below_pct": 0.8
+    },
+    {
+      "name": "Zestaw PC z RTX",
+      "query": "komputer gamingowy rtx",
+      "exclude_words": [
+        "uszkodz",
+        "laptop",
+        "monitor"
+      ],
+      "min_price": 1000,
+      "max_price": 6000,
+      "alert_below_pct": 0.75
+    }
+  ]
+}

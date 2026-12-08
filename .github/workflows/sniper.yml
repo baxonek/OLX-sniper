@@ -1,0 +1,54 @@
+name: OLX Sniper
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # GitHub uruchamia co ~10-20 min
+  workflow_dispatch:
+    inputs:
+      tryb:
+        description: "skan albo test (testowe powiadomienie)"
+        type: choice
+        options: [skan, test]
+        default: skan
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sniper
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      TZ: Europe/Warsaw
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test powiadomienia
+        if: ${{ github.event.inputs.tryb == 'test' }}
+        run: |
+          python - <<'PY'
+          import os, olx_sniper as m
+          cfg = m.load_config()
+          cfg["ntfy_topic"] = os.environ.get("NTFY_TOPIC") or cfg.get("ntfy_topic")
+          cfg["discord_webhook"] = os.environ.get("DISCORD_WEBHOOK") or cfg.get("discord_webhook")
+          m.notify(cfg, "OLX Sniper działa ✅", "Testowe powiadomienie z GitHuba.")
+          PY
+      - name: Skan OLX
+        if: ${{ github.event.inputs.tryb != 'test' }}
+        run: python olx_sniper.py cloud
+      - name: Zapisz bazę i panel
+        if: ${{ github.event.inputs.tryb != 'test' }}
+        run: |
+          git config user.name "olx-sniper"
+          git config user.email "olx-sniper@users.noreply.github.com"
+          git add olx_ceny.db docs/index.html
+          git diff --cached --quiet || git commit -m "skan $(date +'%d.%m %H:%M')"
+          git push
